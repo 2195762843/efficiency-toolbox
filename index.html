@@ -1,0 +1,1239 @@
+
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>生活效率工具箱</title>
+    <style>
+        /* 全局样式 */
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background-color: #f5f7fa;
+            min-height: 100vh;
+            position: relative;
+            overflow-x: hidden;
+        }
+
+        /* 几何背景图案 */
+        .background-pattern {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background-image: 
+                linear-gradient(30deg, #22c55e20 12%, transparent 12.5%, transparent 87%, #22c55e20 87.5%, #22c55e20),
+                linear-gradient(150deg, #22c55e20 12%, transparent 12.5%, transparent 87%, #22c55e20 87.5%, #22c55e20),
+                linear-gradient(30deg, #22c55e20 12%, transparent 12.5%, transparent 87%, #22c55e20 87.5%, #22c55e20),
+                linear-gradient(150deg, #22c55e20 12%, transparent 12.5%, transparent 87%, #22c55e20 87.5%, #22c55e20),
+                linear-gradient(60deg, #86efac20 25%, transparent 25.5%, transparent 75%, #86efac20 75%, #86efac20),
+                linear-gradient(60deg, #86efac20 25%, transparent 25.5%, transparent 75%, #86efac20 75%, #86efac20);
+            background-size: 80px 140px;
+            background-position: 0 0, 0 0, 40px 70px, 40px 70px, 0 0, 40px 70px;
+            pointer-events: none;
+            z-index: 0;
+        }
+
+        /* 顶部导航栏 */
+        header {
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            background-color: #ffffff;
+            box-shadow: 0 2px 10px rgba(0, 0, 0, 0.05);
+            z-index: 100;
+        }
+
+        .header-content {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 1rem 2rem;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+        }
+
+        .logo-section {
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+        }
+
+        .logo {
+            width: 40px;
+            height: 40px;
+            border-radius: 8px;
+            background: linear-gradient(135deg, #22c55e 0%, #16a34a 100%);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-size: 1.5rem;
+            font-weight: bold;
+        }
+
+        .project-title {
+            font-size: 1.25rem;
+            font-weight: 600;
+            color: #1f2937;
+        }
+
+        /* 导航标签 */
+        .nav-tabs {
+            display: flex;
+            gap: 0.25rem;
+            background-color: #f3f4f6;
+            border-radius: 8px;
+            padding: 0.25rem;
+        }
+
+        .tab-btn {
+            padding: 0.5rem 1.5rem;
+            border: none;
+            border-radius: 6px;
+            background-color: transparent;
+            color: #6b7280;
+            font-size: 0.9rem;
+            font-weight: 500;
+            cursor: pointer;
+            transition: all 0.2s ease;
+        }
+
+        .tab-btn.active {
+            background-color: #22c55e;
+            color: white;
+        }
+
+        .tab-btn:hover:not(.active) {
+            background-color: #e5e7eb;
+        }
+
+        /* 按钮点击反馈动画 */
+        .tab-btn:active,
+        button:active {
+            transform: scale(0.96);
+        }
+
+        /* 主体内容区 */
+        main {
+            max-width: 600px;
+            margin: 0 auto;
+            padding: 8rem 2rem 4rem;
+            position: relative;
+            z-index: 1;
+        }
+
+        /* 卡片样式 */
+        .card {
+            background-color: #ffffff;
+            border-radius: 16px;
+            box-shadow: 0 4px 20px rgba(0, 0, 0, 0.08);
+            padding: 1.5rem;
+            margin-bottom: 1.5rem;
+            opacity: 0;
+            transform: translateY(10px);
+            transition: opacity 0.3s ease, transform 0.3s ease;
+        }
+
+        .card.visible {
+            opacity: 1;
+            transform: translateY(0);
+        }
+
+        .card-title {
+            font-size: 1.25rem;
+            font-weight: 600;
+            color: #1f2937;
+            margin-bottom: 1.25rem;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        /* 输入框样式 */
+        .input-group {
+            display: flex;
+            gap: 0.5rem;
+            margin-bottom: 1rem;
+        }
+
+        .input-field {
+            flex: 1;
+            padding: 0.75rem 1rem;
+            border: 2px solid #e5e7eb;
+            border-radius: 10px;
+            font-size: 0.95rem;
+            outline: none;
+            transition: border-color 0.2s ease;
+        }
+
+        .input-field:focus {
+            border-color: #22c55e;
+        }
+
+        /* 按钮样式 */
+        .btn {
+            padding: 0.75rem 1.25rem;
+            border: none;
+            border-radius: 10px;
+            font-size: 0.9rem;
+            font-weight: 500;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 0.5rem;
+        }
+
+        .btn-primary {
+            background-color: #22c55e;
+            color: white;
+        }
+
+        .btn-primary:hover {
+            background-color: #16a34a;
+        }
+
+        .btn-secondary {
+            background-color: #f3f4f6;
+            color: #374151;
+        }
+
+        .btn-secondary:hover {
+            background-color: #e5e7eb;
+        }
+
+        .btn-danger {
+            background-color: #ef4444;
+            color: white;
+        }
+
+        .btn-danger:hover {
+            background-color: #dc2626;
+        }
+
+        .btn-sm {
+            padding: 0.5rem 1rem;
+            font-size: 0.8rem;
+        }
+
+        /* 待办清单样式 */
+        .todo-stats {
+            display: flex;
+            gap: 1.5rem;
+            margin-bottom: 1.25rem;
+            padding: 0.75rem 1rem;
+            background-color: #f9fafb;
+            border-radius: 10px;
+        }
+
+        .stat-item {
+            display: flex;
+            flex-direction: column;
+        }
+
+        .stat-value {
+            font-size: 1.25rem;
+            font-weight: 600;
+            color: #22c55e;
+        }
+
+        .stat-label {
+            font-size: 0.75rem;
+            color: #6b7280;
+        }
+
+        .todo-list {
+            list-style: none;
+            max-height: 300px;
+            overflow-y: auto;
+        }
+
+        .todo-item {
+            display: flex;
+            align-items: center;
+            padding: 0.875rem 1rem;
+            border-radius: 10px;
+            margin-bottom: 0.5rem;
+            background-color: #f9fafb;
+            transition: all 0.2s ease;
+            opacity: 0;
+            transform: translateX(-10px);
+        }
+
+        .todo-item.visible {
+            opacity: 1;
+            transform: translateX(0);
+        }
+
+        .todo-item:hover {
+            background-color: #f3f4f6;
+        }
+
+        .todo-item.completed {
+            opacity: 0.6;
+        }
+
+        .todo-checkbox {
+            width: 1.25rem;
+            height: 1.25rem;
+            margin-right: 0.875rem;
+            cursor: pointer;
+            accent-color: #22c55e;
+        }
+
+        .todo-content {
+            flex: 1;
+            font-size: 0.95rem;
+            color: #1f2937;
+        }
+
+        .todo-item.completed .todo-content {
+            text-decoration: line-through;
+            color: #9ca3af;
+        }
+
+        .todo-time {
+            font-size: 0.75rem;
+            color: #9ca3af;
+            margin-right: 0.75rem;
+        }
+
+        .todo-delete {
+            background: none;
+            border: none;
+            color: #9ca3af;
+            cursor: pointer;
+            padding: 0.375rem;
+            border-radius: 6px;
+            transition: all 0.2s ease;
+        }
+
+        .todo-delete:hover {
+            background-color: #fee2e2;
+            color: #ef4444;
+        }
+
+        .todo-actions {
+            display: flex;
+            justify-content: flex-end;
+            gap: 0.5rem;
+            margin-top: 1rem;
+        }
+
+        /* 密码生成器样式 */
+        .password-display {
+            position: relative;
+            margin-bottom: 1.25rem;
+        }
+
+        .password-output {
+            width: 100%;
+            padding: 1rem;
+            font-family: 'Courier New', monospace;
+            font-size: 1.1rem;
+            letter-spacing: 2px;
+            border: 2px solid #e5e7eb;
+            border-radius: 10px;
+            background-color: #f9fafb;
+            word-break: break-all;
+            min-height: 56px;
+            display: flex;
+            align-items: center;
+        }
+
+        .copy-btn {
+            position: absolute;
+            right: 0.5rem;
+            top: 50%;
+            transform: translateY(-50%);
+        }
+
+        .strength-meter {
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            margin-bottom: 1.25rem;
+        }
+
+        .strength-label {
+            font-size: 0.875rem;
+            font-weight: 500;
+            color: #374151;
+        }
+
+        .strength-bars {
+            display: flex;
+            gap: 0.25rem;
+            flex: 1;
+        }
+
+        .strength-bar {
+            flex: 1;
+            height: 8px;
+            border-radius: 4px;
+            background-color: #e5e7eb;
+            transition: background-color 0.3s ease;
+        }
+
+        .strength-bar.weak {
+            background-color: #ef4444;
+        }
+
+        .strength-bar.medium {
+            background-color: #f59e0b;
+        }
+
+        .strength-bar.strong {
+            background-color: #22c55e;
+        }
+
+        .strength-text {
+            font-size: 0.875rem;
+            font-weight: 500;
+            min-width: 40px;
+        }
+
+        .strength-text.weak {
+            color: #ef4444;
+        }
+
+        .strength-text.medium {
+            color: #f59e0b;
+        }
+
+        .strength-text.strong {
+            color: #22c55e;
+        }
+
+        .length-control {
+            margin-bottom: 1.25rem;
+        }
+
+        .length-label {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 0.5rem;
+            font-size: 0.875rem;
+            color: #374151;
+        }
+
+        .length-value {
+            font-weight: 600;
+            color: #22c55e;
+        }
+
+        .length-slider {
+            width: 100%;
+            height: 6px;
+            -webkit-appearance: none;
+            appearance: none;
+            background-color: #e5e7eb;
+            border-radius: 3px;
+            outline: none;
+        }
+
+        .length-slider::-webkit-slider-thumb {
+            -webkit-appearance: none;
+            appearance: none;
+            width: 20px;
+            height: 20px;
+            background-color: #22c55e;
+            border-radius: 50%;
+            cursor: pointer;
+            transition: transform 0.2s ease;
+        }
+
+        .length-slider::-webkit-slider-thumb:hover {
+            transform: scale(1.1);
+        }
+
+        .char-options {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 0.75rem;
+            margin-bottom: 1.25rem;
+        }
+
+        .option-item {
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            padding: 0.5rem 0.875rem;
+            background-color: #f9fafb;
+            border-radius: 8px;
+            cursor: pointer;
+            transition: all 0.2s ease;
+        }
+
+        .option-item:hover {
+            background-color: #f3f4f6;
+        }
+
+        .option-item.selected {
+            background-color: #dcfce7;
+        }
+
+        .option-checkbox {
+            width: 1.125rem;
+            height: 1.125rem;
+            cursor: pointer;
+            accent-color: #22c55e;
+        }
+
+        .option-label {
+            font-size: 0.875rem;
+            color: #374151;
+        }
+
+        .history-section {
+            margin-top: 1.5rem;
+            padding-top: 1.5rem;
+            border-top: 1px solid #e5e7eb;
+        }
+
+        .history-title {
+            font-size: 1rem;
+            font-weight: 600;
+            color: #374151;
+            margin-bottom: 1rem;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+        }
+
+        .history-list {
+            list-style: none;
+            max-height: 200px;
+            overflow-y: auto;
+        }
+
+        .history-item {
+            display: flex;
+            align-items: center;
+            padding: 0.75rem;
+            border-radius: 8px;
+            margin-bottom: 0.5rem;
+            background-color: #f9fafb;
+            transition: all 0.2s ease;
+            opacity: 0;
+            transform: translateY(5px);
+        }
+
+        .history-item.visible {
+            opacity: 1;
+            transform: translateY(0);
+        }
+
+        .history-item:hover {
+            background-color: #f3f4f6;
+        }
+
+        .history-password {
+            flex: 1;
+            font-family: 'Courier New', monospace;
+            font-size: 0.875rem;
+            color: #374151;
+            word-break: break-all;
+        }
+
+        .history-time {
+            font-size: 0.7rem;
+            color: #9ca3af;
+            margin-right: 0.5rem;
+        }
+
+        /* Toast 提示 */
+        .toast {
+            position: fixed;
+            bottom: 2rem;
+            left: 50%;
+            transform: translateX(-50%) translateY(100px);
+            padding: 0.875rem 1.5rem;
+            border-radius: 10px;
+            font-size: 0.9rem;
+            font-weight: 500;
+            color: white;
+            box-shadow: 0 4px 20px rgba(0, 0, 0, 0.15);
+            z-index: 1000;
+            opacity: 0;
+            transition: all 0.3s ease;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .toast.visible {
+            opacity: 1;
+            transform: translateX(-50%) translateY(0);
+        }
+
+        .toast.success {
+            background-color: #22c55e;
+        }
+
+        .toast.error {
+            background-color: #ef4444;
+        }
+
+        .toast.warning {
+            background-color: #f59e0b;
+        }
+
+        /* 底部页脚 */
+        footer {
+            text-align: center;
+            padding: 2rem;
+            color: #9ca3af;
+            font-size: 0.875rem;
+            position: relative;
+            z-index: 1;
+        }
+
+        /* 响应式设计 */
+        @media (max-width: 640px) {
+            .header-content {
+                flex-direction: column;
+                gap: 1rem;
+                padding: 1rem;
+            }
+
+            .nav-tabs {
+                width: 100%;
+                flex-direction: column;
+            }
+
+            .tab-btn {
+                width: 100%;
+                padding: 0.75rem;
+                text-align: center;
+            }
+
+            main {
+                padding: 12rem 1rem 4rem;
+            }
+
+            .todo-stats {
+                gap: 1rem;
+            }
+
+            .stat-value {
+                font-size: 1.1rem;
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- 几何背景图案 -->
+    <div class="background-pattern"></div>
+
+    <!-- 顶部导航栏 -->
+    <header>
+        <div class="header-content">
+            <div class="logo-section">
+                <div class="logo">✓</div>
+                <h1 class="project-title">生活效率工具箱</h1>
+            </div>
+            <div class="nav-tabs">
+                <button class="tab-btn active" id="todo-tab">待办清单</button>
+                <button class="tab-btn" id="password-tab">密码生成器</button>
+            </div>
+        </div>
+    </header>
+
+    <!-- 主体内容区 -->
+    <main>
+        <!-- 待办清单工具 -->
+        <div id="todo-tool" class="card visible">
+            <h2 class="card-title">📝 待办清单</h2>
+            
+            <!-- 统计信息 -->
+            <div class="todo-stats">
+                <div class="stat-item">
+                    <span class="stat-value" id="total-count">0</span>
+                    <span class="stat-label">总待办</span>
+                </div>
+                <div class="stat-item">
+                    <span class="stat-value" id="completed-count">0</span>
+                    <span class="stat-label">已完成</span>
+                </div>
+                <div class="stat-item">
+                    <span class="stat-value" id="pending-count">0</span>
+                    <span class="stat-label">未完成</span>
+                </div>
+            </div>
+
+            <!-- 添加待办输入框 -->
+            <div class="input-group">
+                <input 
+                    type="text" 
+                    id="todo-input" 
+                    class="input-field" 
+                    placeholder="输入新待办..." 
+                    maxlength="100"
+                >
+                <button id="add-todo-btn" class="btn btn-primary">添加</button>
+            </div>
+
+            <!-- 导出按钮 -->
+            <div style="display: flex; gap: 0.5rem; margin-bottom: 1rem;">
+                <button id="export-json-btn" class="btn btn-secondary btn-sm">导出 JSON</button>
+                <button id="export-csv-btn" class="btn btn-secondary btn-sm">导出 CSV</button>
+            </div>
+
+            <!-- 待办列表 -->
+            <ul id="todo-list" class="todo-list"></ul>
+
+            <!-- 操作按钮 -->
+            <div class="todo-actions">
+                <button id="clear-completed-btn" class="btn btn-danger btn-sm">清空已完成</button>
+            </div>
+        </div>
+
+        <!-- 密码生成器工具 -->
+        <div id="password-tool" class="card" style="display: none;">
+            <h2 class="card-title">🔐 密码生成器</h2>
+            
+            <!-- 密码显示区 -->
+            <div class="password-display">
+                <div class="password-output" id="password-output">点击生成按钮创建密码</div>
+                <button id="copy-password-btn" class="btn btn-primary btn-sm copy-btn">复制</button>
+            </div>
+
+            <!-- 密码强度 -->
+            <div class="strength-meter">
+                <span class="strength-label">密码强度：</span>
+                <div class="strength-bars">
+                    <div class="strength-bar" id="bar1"></div>
+                    <div class="strength-bar" id="bar2"></div>
+                    <div class="strength-bar" id="bar3"></div>
+                    <div class="strength-bar" id="bar4"></div>
+                </div>
+                <span class="strength-text" id="strength-text">-</span>
+            </div>
+
+            <!-- 密码长度设置 -->
+            <div class="length-control">
+                <div class="length-label">
+                    <span>密码长度</span>
+                    <span class="length-value" id="length-value">16</span>
+                </div>
+                <input 
+                    type="range" 
+                    id="length-slider" 
+                    class="length-slider" 
+                    min="8" 
+                    max="32" 
+                    value="16"
+                >
+            </div>
+
+            <!-- 字符类型选项 -->
+            <div class="char-options">
+                <label class="option-item selected">
+                    <input type="checkbox" class="option-checkbox" id="uppercase" checked>
+                    <span class="option-label">大写字母 (A-Z)</span>
+                </label>
+                <label class="option-item selected">
+                    <input type="checkbox" class="option-checkbox" id="lowercase" checked>
+                    <span class="option-label">小写字母 (a-z)</span>
+                </label>
+                <label class="option-item selected">
+                    <input type="checkbox" class="option-checkbox" id="numbers" checked>
+                    <span class="option-label">数字 (0-9)</span>
+                </label>
+                <label class="option-item">
+                    <input type="checkbox" class="option-checkbox" id="symbols">
+                    <span class="option-label">特殊符号 (!@#$)</span>
+                </label>
+            </div>
+
+            <!-- 生成按钮 -->
+            <button id="generate-btn" class="btn btn-primary" style="width: 100%; padding: 1rem;">
+                🎲 生成密码
+            </button>
+
+            <!-- 历史记录 -->
+            <div class="history-section">
+                <div class="history-title">
+                    <span>最近生成记录</span>
+                    <button id="clear-history-btn" class="btn btn-secondary btn-sm">清空记录</button>
+                </div>
+                <ul id="history-list" class="history-list"></ul>
+            </div>
+        </div>
+    </main>
+
+    <!-- Toast 提示 -->
+    <div id="toast" class="toast"></div>
+
+    <!-- 底部页脚 -->
+    <footer>
+        <p>生活效率工具箱 © 2024 | 学生实训项目</p>
+    </footer>
+
+    <script>
+        // ==================== 工具切换功能 ====================
+        const todoTab = document.getElementById('todo-tab');
+        const passwordTab = document.getElementById('password-tab');
+        const todoTool = document.getElementById('todo-tool');
+        const passwordTool = document.getElementById('password-tool');
+
+        todoTab.addEventListener('click', () => {
+            switchTool('todo');
+        });
+
+        passwordTab.addEventListener('click', () => {
+            switchTool('password');
+        });
+
+        function switchTool(toolName) {
+            if (toolName === 'todo') {
+                todoTab.classList.add('active');
+                passwordTab.classList.remove('active');
+                passwordTool.style.display = 'none';
+                setTimeout(() => {
+                    todoTool.style.display = 'block';
+                    setTimeout(() => {
+                        todoTool.classList.add('visible');
+                    }, 50);
+                }, 100);
+            } else {
+                passwordTab.classList.add('active');
+                todoTab.classList.remove('active');
+                todoTool.classList.remove('visible');
+                setTimeout(() => {
+                    todoTool.style.display = 'none';
+                    passwordTool.style.display = 'block';
+                    setTimeout(() => {
+                        passwordTool.classList.add('visible');
+                    }, 50);
+                }, 300);
+            }
+        }
+
+        // ==================== Toast 提示功能 ====================
+        const toast = document.getElementById('toast');
+
+        function showToast(message, type = 'success') {
+            toast.textContent = message;
+            toast.className = `toast ${type}`;
+            setTimeout(() => {
+                toast.classList.add('visible');
+            }, 50);
+            setTimeout(() => {
+                toast.classList.remove('visible');
+            }, 3000);
+        }
+
+        // ==================== 待办清单功能 ====================
+        const todoInput = document.getElementById('todo-input');
+        const addTodoBtn = document.getElementById('add-todo-btn');
+        const todoList = document.getElementById('todo-list');
+        const clearCompletedBtn = document.getElementById('clear-completed-btn');
+        const exportJsonBtn = document.getElementById('export-json-btn');
+        const exportCsvBtn = document.getElementById('export-csv-btn');
+
+        // 待办数据存储键
+        const TODO_STORAGE_KEY = 'efficiency_todo_list';
+
+        // 加载待办列表
+        function loadTodos() {
+            const stored = localStorage.getItem(TODO_STORAGE_KEY);
+            return stored ? JSON.parse(stored) : [];
+        }
+
+        // 保存待办列表
+        function saveTodos(todos) {
+            localStorage.setItem(TODO_STORAGE_KEY, JSON.stringify(todos));
+        }
+
+        // 更新统计信息
+        function updateStats() {
+            const todos = loadTodos();
+            const total = todos.length;
+            const completed = todos.filter(t => t.completed).length;
+            const pending = total - completed;
+
+            document.getElementById('total-count').textContent = total;
+            document.getElementById('completed-count').textContent = completed;
+            document.getElementById('pending-count').textContent = pending;
+        }
+
+        // 渲染待办列表
+        function renderTodos() {
+            const todos = loadTodos();
+            todoList.innerHTML = '';
+
+            if (todos.length === 0) {
+                todoList.innerHTML = '<li style="text-align: center; padding: 2rem; color: #9ca3af;">暂无待办事项</li>';
+                return;
+            }
+
+            todos.forEach((todo, index) => {
+                const li = document.createElement('li');
+                li.className = `todo-item ${todo.completed ? 'completed' : ''}`;
+                li.dataset.id = todo.id;
+                
+                setTimeout(() => {
+                    li.classList.add('visible');
+                }, index * 50);
+
+                li.innerHTML = `
+                    <input type="checkbox" class="todo-checkbox" ${todo.completed ? 'checked' : ''}>
+                    <span class="todo-content">${escapeHtml(todo.content)}</span>
+                    <span class="todo-time">${formatTime(todo.createdAt)}</span>
+                    <button class="todo-delete">✕</button>
+                `;
+
+                // 绑定复选框事件
+                li.querySelector('.todo-checkbox').addEventListener('change', () => {
+                    toggleTodo(todo.id);
+                });
+
+                // 绑定删除按钮事件
+                li.querySelector('.todo-delete').addEventListener('click', () => {
+                    deleteTodo(todo.id);
+                });
+
+                todoList.appendChild(li);
+            });
+        }
+
+        // 添加待办
+        function addTodo(content) {
+            if (!content.trim()) {
+                showToast('请输入待办内容', 'warning');
+                return;
+            }
+
+            const todos = loadTodos();
+            const newTodo = {
+                id: Date.now().toString(),
+                content: content.trim(),
+                createdAt: new Date().toISOString(),
+                completed: false
+            };
+
+            todos.push(newTodo);
+            saveTodos(todos);
+            renderTodos();
+            updateStats();
+            todoInput.value = '';
+            showToast('待办添加成功');
+        }
+
+        // 切换待办状态
+        function toggleTodo(id) {
+            const todos = loadTodos();
+            const updated = todos.map(todo => 
+                todo.id === id ? { ...todo, completed: !todo.completed } : todo
+            );
+            saveTodos(updated);
+            renderTodos();
+            updateStats();
+            showToast('状态已更新');
+        }
+
+        // 删除待办
+        function deleteTodo(id) {
+            const todos = loadTodos();
+            const filtered = todos.filter(todo => todo.id !== id);
+            saveTodos(filtered);
+            renderTodos();
+            updateStats();
+            showToast('待办已删除');
+        }
+
+        // 清空已完成
+        function clearCompleted() {
+            const todos = loadTodos();
+            const pending = todos.filter(todo => !todo.completed);
+            saveTodos(pending);
+            renderTodos();
+            updateStats();
+            showToast('已清空所有已完成待办');
+        }
+
+        // 导出 JSON
+        function exportJson() {
+            const todos = loadTodos();
+            const dataStr = JSON.stringify(todos, null, 2);
+            downloadFile(dataStr, 'todos.json', 'application/json');
+            showToast('JSON 导出成功');
+        }
+
+        // 导出 CSV
+        function exportCsv() {
+            const todos = loadTodos();
+            if (todos.length === 0) {
+                showToast('暂无数据可导出', 'warning');
+                return;
+            }
+
+            const headers = ['内容', '创建时间', '完成状态'];
+            const rows = todos.map(todo => [
+                `"${todo.content.replace(/"/g, '""')}"`,
+                formatTime(todo.createdAt),
+                todo.completed ? '已完成' : '未完成'
+            ]);
+
+            const csvStr = [headers.join(','), ...rows.map(row => row.join(','))].join('\n');
+            downloadFile(csvStr, 'todos.csv', 'text/csv;charset=utf-8');
+            showToast('CSV 导出成功');
+        }
+
+        // 下载文件辅助函数
+        function downloadFile(content, filename, mimeType) {
+            const blob = new Blob([content], { type: mimeType });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = filename;
+            document.body.appendChild(a);
+            a.click();
+            document.body.removeChild(a);
+            URL.revokeObjectURL(url);
+        }
+
+        // HTML 转义
+        function escapeHtml(str) {
+            return str.replace(/&/g, '&amp;')
+                      .replace(/</g, '&lt;')
+                      .replace(/>/g, '&gt;')
+                      .replace(/"/g, '&quot;');
+        }
+
+        // 时间格式化
+        function formatTime(isoString) {
+            const date = new Date(isoString);
+            return date.toLocaleString('zh-CN', {
+                month: '2-digit',
+                day: '2-digit',
+                hour: '2-digit',
+                minute: '2-digit'
+            });
+        }
+
+        // 待办清单事件绑定
+        addTodoBtn.addEventListener('click', () => addTodo(todoInput.value));
+        todoInput.addEventListener('keypress', (e) => {
+            if (e.key === 'Enter') addTodo(todoInput.value);
+        });
+        clearCompletedBtn.addEventListener('click', clearCompleted);
+        exportJsonBtn.addEventListener('click', exportJson);
+        exportCsvBtn.addEventListener('click', exportCsv);
+
+        // ==================== 密码生成器功能 ====================
+        const passwordOutput = document.getElementById('password-output');
+        const copyPasswordBtn = document.getElementById('copy-password-btn');
+        const generateBtn = document.getElementById('generate-btn');
+        const lengthSlider = document.getElementById('length-slider');
+        const lengthValue = document.getElementById('length-value');
+        const clearHistoryBtn = document.getElementById('clear-history-btn');
+        const historyList = document.getElementById('history-list');
+
+        // 字符类型配置
+        const charSets = {
+            uppercase: 'ABCDEFGHIJKLMNOPQRSTUVWXYZ',
+            lowercase: 'abcdefghijklmnopqrstuvwxyz',
+            numbers: '0123456789',
+            symbols: '!@#$%^&*()_+-=[]{}|;:,.<>?'
+        };
+
+        // 密码历史存储键
+        const PASSWORD_HISTORY_KEY = 'efficiency_password_history';
+
+        // 加载密码历史
+        function loadHistory() {
+            const stored = localStorage.getItem(PASSWORD_HISTORY_KEY);
+            return stored ? JSON.parse(stored) : [];
+        }
+
+        // 保存密码历史（最多10条）
+        function saveToHistory(password) {
+            const history = loadHistory();
+            const newEntry = {
+                id: Date.now().toString(),
+                password: password,
+                createdAt: new Date().toISOString()
+            };
+
+            // 避免重复
+            const filtered = history.filter(h => h.password !== password);
+            filtered.unshift(newEntry);
+            
+            // 只保留最近10条
+            const trimmed = filtered.slice(0, 10);
+            localStorage.setItem(PASSWORD_HISTORY_KEY, JSON.stringify(trimmed));
+            renderHistory();
+        }
+
+        // 渲染历史记录
+        function renderHistory() {
+            const history = loadHistory();
+            historyList.innerHTML = '';
+
+            if (history.length === 0) {
+                historyList.innerHTML = '<li style="text-align: center; padding: 1.5rem; color: #9ca3af;">暂无生成记录</li>';
+                return;
+            }
+
+            history.forEach((item, index) => {
+                const li = document.createElement('li');
+                li.className = 'history-item';
+                
+                setTimeout(() => {
+                    li.classList.add('visible');
+                }, index * 50);
+
+                li.innerHTML = `
+                    <span class="history-password">${item.password}</span>
+                    <span class="history-time">${formatTime(item.createdAt)}</span>
+                    <button class="btn btn-primary btn-sm" style="padding: 0.375rem 0.75rem;">复制</button>
+                `;
+
+                // 绑定复制按钮事件
+                li.querySelector('button').addEventListener('click', () => {
+                    copyToClipboard(item.password);
+                });
+
+                historyList.appendChild(li);
+            });
+        }
+
+        // 生成密码
+        function generatePassword() {
+            const length = parseInt(lengthSlider.value);
+            const checkedOptions = Array.from(document.querySelectorAll('.option-checkbox:checked'))
+                                      .map(cb => cb.id);
+
+            if (checkedOptions.length === 0) {
+                showToast('请至少选择一种字符类型', 'warning');
+                return;
+            }
+
+            let chars = '';
+            checkedOptions.forEach(opt => {
+                chars += charSets[opt];
+            });
+
+            let password = '';
+            const array = new Uint32Array(length);
+            crypto.getRandomValues(array);
+            
+            for (let i = 0; i < length; i++) {
+                password += chars[array[i] % chars.length];
+            }
+
+            passwordOutput.textContent = password;
+            updateStrength(password);
+            saveToHistory(password);
+            showToast('密码生成成功');
+        }
+
+        // 更新密码强度
+        function updateStrength(password) {
+            let score = 0;
+            
+            // 长度评分
+            if (password.length >= 8) score += 1;
+            if (password.length >= 12) score += 1;
+            if (password.length >= 16) score += 1;
+
+            // 字符类型评分
+            if (/[a-z]/.test(password)) score += 1;
+            if (/[A-Z]/.test(password)) score += 1;
+            if (/[0-9]/.test(password)) score += 1;
+            if (/[^a-zA-Z0-9]/.test(password)) score += 2;
+
+            // 计算强度等级
+            let level, bars;
+            if (score <= 3) {
+                level = 'weak';
+                bars = 1;
+            } else if (score <= 5) {
+                level = 'medium';
+                bars = 2;
+            } else {
+                level = 'strong';
+                bars = Math.min(score - 3, 4);
+            }
+
+            // 更新强度条
+            const barElements = document.querySelectorAll('.strength-bar');
+            barElements.forEach((bar, index) => {
+                bar.className = `strength-bar ${index < bars ? level : ''}`;
+            });
+
+            // 更新强度文字
+            const textElement = document.getElementById('strength-text');
+            textElement.className = `strength-text ${level}`;
+            textElement.textContent = level === 'weak' ? '弱' : level === 'medium' ? '中' : '强';
+        }
+
+        // 复制到剪贴板
+        async function copyToClipboard(text) {
+            try {
+                await navigator.clipboard.writeText(text);
+                showToast('密码已复制到剪贴板');
+            } catch (err) {
+                // 降级方案
+                const textarea = document.createElement('textarea');
+                textarea.value = text;
+                document.body.appendChild(textarea);
+                textarea.select();
+                document.execCommand('copy');
+                document.body.removeChild(textarea);
+                showToast('密码已复制到剪贴板');
+            }
+        }
+
+        // 清空历史记录
+        function clearHistory() {
+            localStorage.removeItem(PASSWORD_HISTORY_KEY);
+            renderHistory();
+            showToast('历史记录已清空');
+        }
+
+        // 密码生成器事件绑定
+        generateBtn.addEventListener('click', generatePassword);
+        copyPasswordBtn.addEventListener('click', () => {
+            const password = passwordOutput.textContent;
+            if (password !== '点击生成按钮创建密码') {
+                copyToClipboard(password);
+            }
+        });
+        lengthSlider.addEventListener('input', () => {
+            lengthValue.textContent = lengthSlider.value;
+        });
+        clearHistoryBtn.addEventListener('click', clearHistory);
+
+        // 复选框点击效果
+        document.querySelectorAll('.option-item').forEach(item => {
+            item.addEventListener('click', () => {
+                item.classList.toggle('selected');
+            });
+        });
+
+        // ==================== 初始化 ====================
+        document.addEventListener('DOMContentLoaded', () => {
+            // 初始化待办清单
+            renderTodos();
+            updateStats();
+
+            // 初始化密码生成器历史
+            renderHistory();
+        });
+    </script>
+</body>
+</html>
